@@ -1,6 +1,7 @@
-// Redirects to the newest Android APK. The Android repo only publishes pre-releases,
-// so GitHub's /releases/latest/download/ shortcut doesn't work for it.
-const REPO = 'muunkk/connectanytime-android';
+// Redirects to the newest Android APK. The iOS and Android apps share this repo, and its
+// GitHub releases are Android-only pre-releases (tagged android-v*), so GitHub's
+// /releases/latest/download/ shortcut doesn't work for it.
+const REPO = 'muunkk/connectanytime-mobile';
 const FALLBACK = `https://github.com/${REPO}/releases`;
 // Only ever redirect to this repo's own release downloads.
 const ALLOWED_PREFIX = `https://github.com/${REPO}/releases/download/`;
@@ -13,7 +14,7 @@ export async function GET() {
     });
     if (!res.ok) throw new Error(`GitHub ${res.status}`);
     for (const release of await res.json()) {
-      if (release.draft) continue;
+      if (release.draft || !release.tag_name?.startsWith('android-v')) continue;
       const apk = release.assets.find(
         (a) => a.name.endsWith('.apk') && a.browser_download_url?.startsWith(ALLOWED_PREFIX),
       );
